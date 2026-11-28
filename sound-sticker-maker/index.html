@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>صانع ستيكر بالصوت — Sound Sticker Maker</title>
+    <title>صانع ستيكر واتساب — WebP مباشر + فيديو MP4 بالصوت</title>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       * { box-sizing: border-box; }
@@ -124,6 +124,14 @@
       .status.ok{ color:var(--accent); }
 
       .result video{ width:100%; max-width:340px; border-radius:8px; display:block; margin:0 auto 12px; background:#000; }
+      .result img{ width:100%; max-width:340px; border-radius:8px; display:block; margin:0 auto 12px; background:repeating-conic-gradient(#c9c9c2 0% 25%, #e6e6e0 0% 50%) 0 0/24px 24px; }
+      .exportbtn.alt{
+        background:var(--surface); color:var(--ink); border:1.5px solid var(--line);
+        margin-top:10px; font-size:15px; padding:12px; min-height:50px;
+      }
+      .steps{ font-size:13px; color:var(--muted); margin:12px 0 0; padding-inline-start:20px; }
+      .steps li{ margin-bottom:4px; }
+      .steps b{ color:var(--ink); }
       .dl{
         display:block; text-align:center; text-decoration:none; padding:13px; border-radius:12px;
         background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:15.5px; min-height:48px;
@@ -153,13 +161,14 @@
   <body>
     <div class="wrap">
       <header class="top">
-        <h1>صانع ستيكر بالصوت</h1>
-        <p>حوّل أي فيديو قصير فيه الصوت إلى <b>ستيكر فيديو 512×512</b> — حتى <b>3 ثواني</b> — والصوت كيبقى <b>داخل الفيديو نفسه</b>. قصّ، عدّل الأبعاد، وصدّر <b>MP4</b>.</p>
+        <h1>صانع ستيكر واتساب</h1>
+        <p>حوّل أي فيديو قصير — حتى <b>3 ثواني</b> — إلى <b>ستيكر واتساب حقيقي (WebP متحرك، 512×512)</b> كيتصيفط <b>كستيكر مباشرة، ماشي كفيديو</b>. قصّ، عدّل الأبعاد، وصدّر الستيكر.</p>
       </header>
 
-      <div class="formatbox" role="note" aria-label="تنبيه حول صيغة الملف">
-        <b class="title">⚠️ علاش واتساب قال ليك «الملف غير مدعوم»؟ — الصيغة كانت هي المشكل</b>
-        <p>النسخة القديمة كانت كتصدّر <b>WebM (.webm)</b>، وواتساب <b>كيرفض WebM</b> فبزاف ديال الهواتف وكيقول «غير مدعوم» — ماشي غلط منك. <span class="okline">تصلّحات دابا:</span> التصدير ولّى <b>MP4 (H.264 + AAC)</b>، وهي الصيغة اللي كيقبلها واتساب. <b>عاود صدّر الستيكر من هاد النسخة</b> وغادي يتصيفط عادي. الملفات القديمة <span dir="ltr">.webm</span> ما غاديش يخدمو فواتساب — مسحهم وصدّر من جديد.</p>
+      <div class="formatbox" role="note" aria-label="تنبيه حول الفرق بين الستيكر والفيديو">
+        <b class="title">📌 بغيتي يتصيفط كستيكر مباشرة؟ — الستيكر الحقيقي هو WebP، وبلا صوت</b>
+        <p>أي ملف <b>MP4</b> كيتصيفط فواتساب <b>كفيديو دائماً</b> — ما كاينة حتى صيغة فيديو كتتصيفط كستيكر. الستيكر ديال واتساب صيغتو هي <b>WebP ‏(.webp)</b>، ودابا الزر الرئيسي كيصدّر ليك <b>ستيكر WebP متحرك</b> يتصيفط كستيكر ديريكت. <b>ولكن:</b> ملصقات واتساب <b>ما فيهاش الصوت نهائياً</b> — الصوت والصورة المتحركة كستيكر ما كيتجمعوش فواتساب. إلا كان الصوت ضروري عندك، صدّر <b>MP4</b> بالزر التاني لتحت — وغادي يبقى يتصيفط كفيديو، هادي هي طبيعة واتساب ماشي مشكل فالملف.</p>
+        <p style="margin-top:6px;">وإلا واتساب قال ليك <b>«حدث خطأ ما مع هذا الملف»</b>، فالملف القديم كانت صيغتو مخلّطة (المحتوى بصيغة والاسم بصيغة أخرى) فما قدرش يقراه. هاد النسخة <b>كتتحقق من الصيغة الحقيقية من داخل الملف نفسه</b> قبل التحميل، وكتحوّل أي WebM لـ <b>MP4 حقيقي</b> تلقائياً، و<b>حتى ملف ما كيتسمّى .mp4 إلا إلا كان MP4 فعلاً</b> — وكتشوف الصيغة والحجم والمدة الحقيقية تحت زر التحميل قبل ما تصيفط.</p>
         <p id="mp4SupportLine" style="margin-top:6px;"></p>
       </div>
 
@@ -232,7 +241,7 @@
 
             <div class="card">
               <h2><span class="num">2</span>الصوت</h2>
-              <p class="hint">رفع ملف صوتي، أو سجّل صوتك بالميكرو. الستيكر كياخد حتى 3 ثواني من الصوت.</p>
+              <p class="hint">رفع ملف صوتي، أو سجّل صوتك بالميكرو (حتى 3 ثواني). الصوت كيستعمل غير فتصدير <b>فيديو MP4</b> — ستيكر WebP كيكون صامت دائماً، والصورة بوحدها هي اللي كتولّي ستيكر.</p>
               <label class="drop" id="dropAudio">
                 <span class="big">🎵</span>
                 <span class="t">اضغط هنا لاختيار ملف صوتي</span>
@@ -259,7 +268,7 @@
           <!-- ======== FRAME / DIMENSIONS (shared) ======== -->
           <div class="card">
             <h2><span class="num">3</span>الأبعاد والإطار</h2>
-            <p class="hint">حجم الستيكر النهائي، وكيفاش كيتعمّر الإطار بالصورة/الفيديو.</p>
+            <p class="hint">حجم الإخراج النهائي، وكيفاش كيتعمّر الإطار بالصورة/الفيديو. ستيكر واتساب خاصو يكون <b>512×512 بالضبط</b> — خلّي الاختيار الأول إلا كنتي غادي تصدّر ستيكر WebP.</p>
             <label class="f">حجم الإخراج</label>
             <div class="seg" id="sizeSeg">
               <button data-size="512x512" aria-pressed="true"><span dir="ltr">512 × 512</span> — مربع (واتساب)</button>
@@ -311,15 +320,23 @@
               </div>
             </div>
             <div style="padding:16px;">
-              <button class="exportbtn" id="btnExport" disabled>⬇ تصدير الستيكر MP4 (فيديو بالصوت — لواتساب)</button>
+              <button class="exportbtn" id="btnExportSticker" disabled>⬇ تصدير ستيكر WebP — يتصيفط كستيكر مباشرة (بلا صوت)</button>
+              <button class="exportbtn alt" id="btnExport" disabled>تصدير فيديو MP4 بالصوت — يتصيفط كفيديو</button>
               <div class="status" id="status"></div>
               <div class="fmtwarn" id="fmtWarn"></div>
               <div class="result hidden" id="resultBox" style="margin-top:14px;">
+                <img id="resultImg" class="hidden" alt="معاينة الستيكر المُصدَّر" />
                 <video id="resultVideo" controls playsinline loop></video>
-                <a class="dl" id="dlLink" href="#" download="sound-sticker.mp4">⬇ تحميل الستيكر (.mp4)</a>
+                <a class="dl" id="dlLink" href="#" download="sticker.webp">⬇ تحميل الستيكر (.webp)</a>
                 <p class="note" id="resultInfo"></p>
               </div>
-              <p class="note">الملف المُصدَّر هو فيديو <b>MP4 (H.264 + AAC)</b> قصير فيه الصوت مدمج — هادي هي الصيغة اللي كيقبلها <b>واتساب</b>: صيفطو كفيديو عادي، ولا حوّلو لستيكر من «Create sticker» فواتساب. ما تصدّرش <b>WebM</b> لواتساب — كيرفضو. كلشي كيتصاوب فالمتصفح ديالك، حتى ملف ما كيتصيفط لشي سيرفر.</p>
+              <p class="note" style="margin-bottom:2px;"><b>كيفاش تصيفط الستيكر فواتساب:</b></p>
+              <ol class="steps">
+                <li>حمّل ملف <b dir="ltr">sticker.webp</b> من الزر اللي كيبان بعد التصدير.</li>
+                <li>فواتساب: افتح أي محادثة ← أيقونة <b>الملصقات</b> ← <b>إنشاء (+)</b> واختار ملف الستيكر — غادي يتصيفط <b>كستيكر</b>، ماشي كفيديو.</li>
+                <li>إلا ما بانش ليك خيار الإنشاء فنسخة واتساب ديالك: افتح الملف فتطبيق <b>Sticker Maker</b> واختار <b>Add to WhatsApp</b>، وغادي يولي عندك فحزمة الملصقات ديالك تصيفطو من أي محادثة.</li>
+              </ol>
+              <p class="note">الستيكر <b>WebP صامت</b> حيث ملصقات واتساب ما كتدعمش الصوت. زر MP4 لتحت كيبقى الاختيار الوحيد إلا بغيتي الصوت — وكيتصيفط كفيديو. كلشي كيتصاوب فالمتصفح ديالك، حتى ملف ما كيتصيفط لشي سيرفر.</p>
             </div>
           </div>
         </div>
@@ -645,8 +662,10 @@
       srcAudio.addEventListener("pause", function(){ if(!exporting && playing && mode === "image"){ playing = false; $("btnPlay").textContent = "▶ تشغيل المعاينة"; } });
 
       function updateExportState(){
-        var ok = (mode === "video" && videoReady) || (mode === "image" && imgReady && audioReady);
-        $("btnExport").disabled = !ok || exporting;
+        var okMp4 = (mode === "video" && videoReady) || (mode === "image" && imgReady && audioReady);
+        var okSticker = (mode === "video" && videoReady) || (mode === "image" && imgReady);
+        $("btnExport").disabled = !okMp4 || exporting;
+        $("btnExportSticker").disabled = !okSticker || exporting;
         $("btnPlay").disabled = !((mode === "video" && videoReady) || (mode === "image" && audioReady));
         $("btnRestart").disabled = $("btnPlay").disabled;
       }
@@ -680,14 +699,21 @@
         if(msg){ w.textContent = msg; w.classList.add("show"); }
         else { w.textContent = ""; w.classList.remove("show"); }
       }
-      // Tell the user up front whether this browser can produce WhatsApp-ready MP4.
+      function webpEncodeSupported(){
+        try{
+          var c = document.createElement("canvas");
+          c.width = 2; c.height = 2;
+          return c.toDataURL("image/webp").indexOf("data:image/webp") === 0;
+        }catch(e){ return false; }
+      }
+      // Tell the user up front whether this browser can produce a real WebP sticker.
       (function(){
         var line = $("mp4SupportLine");
         if(!line) return;
-        if(mp4Supported()){
-          line.innerHTML = "<b>المتصفح ديالك كيدعم MP4 ✅</b> — الستيكر غادي يخرج بصيغة يقبلها واتساب.";
+        if(webpEncodeSupported()){
+          line.innerHTML = "<span class='okline'>المتصفح ديالك كيدعم ستيكر WebP ✅</span> — الستيكر غادي يخرج بصيغة الملصقات ديال واتساب ويتصيفط كستيكر مباشرة.";
         } else {
-          line.innerHTML = "<b>⚠️ هاد المتصفح ما كيدعمش تصدير MP4</b> — غادي يخرج غير WebM، وواتساب يقدر يرفضو. حلّ هاد الصفحة فـ <b>Chrome</b> ولا <b>Edge</b> (أحدث نسخة) باش يخرج ليك MP4.";
+          line.innerHTML = "<b>⚠️ هاد المتصفح ما كيدعمش إنشاء WebP</b> — الستيكر ما غاديش يخرج من هنا. حلّ هاد الصفحة فـ <b>Chrome</b> ولا <b>Edge</b> (أحدث نسخة) باش تصدّر ستيكر WebP.";
         }
       })();
 
@@ -699,7 +725,7 @@
         exporting = true; updateExportState();
         $("resultBox").classList.add("hidden");
         showFmtWarn("");
-        setStatus("كنصدّرو الستيكر MP4… خليه حتى يسالي (" + fmt(w.len) + ").");
+        setStatus("كنصدّرو الفيديو MP4 بالصوت… خليه حتى يسالي (" + fmt(w.len) + ").");
 
         var actx = new (window.AudioContext || window.webkitAudioContext)();
         var dest = actx.createMediaStreamDestination();
@@ -711,7 +737,7 @@
         var mime = pickMime();
         var isMp4 = !!(mime && mime.indexOf("mp4") > -1);
         if(!isMp4){
-          showFmtWarn("⚠️ هاد المتصفح صدّر WebM حيث ما كيدعمش MP4 — واتساب غالباً غادي يقول «غير مدعوم». عاود التصدير من Chrome ولا Edge باش يخرج MP4.");
+          showFmtWarn("هاد المتصفح ما كيسجّلش MP4 مباشرة — غادي يسجّل WebM ومن بعد كنحوّلوه تلقائياً لـ MP4 حقيقي بـ ffmpeg باش يقبلو واتساب. إلا فشل التحويل، الملف غادي يبقى .webm باسمو الحقيقي (ماشي .mp4) وواتساب غادي يرفضو — فديك الحالة جرّب Chrome ولا Edge.");
         }
         var rec;
         try{
@@ -745,26 +771,33 @@
           if(rec.state !== "inactive") rec.stop();
         }
         rec.onstop = function(){
-          exporting = false; exportEl = null;
-          var type = isMp4 ? "video/mp4" : "video/webm";
-          var ext = isMp4 ? "mp4" : "webm";
-          var blob = new Blob(chunks, { type: type });
-          var url = URL.createObjectURL(blob);
-          var rv = $("resultVideo"); rv.src = url;
-          var dl = $("dlLink"); dl.href = url; dl.setAttribute("download", "sound-sticker." + ext);
-          dl.textContent = "⬇ تحميل الستيكر (." + ext + ")";
-          if(isMp4){
-            $("resultInfo").textContent = "الصيغة: MP4 (H.264 + AAC) — مدعومة فواتساب ✅ · الحجم: " + (blob.size/1024).toFixed(0) + " KB · الأبعاد: " + stage.width + "×" + stage.height + " · المدة: " + fmt(w.len) + " · الصوت مدمج داخل الفيديو. صيفط هاد الملف .mp4 فواتساب كفيديو، ولا حوّلو لستيكر من Create sticker.";
-            showFmtWarn("");
-            setStatus("تسالى التصدير ✅ الستيكر واجد بصيغة MP4 — حمّلو وصيفطو فواتساب.", "ok");
-          } else {
-            $("resultInfo").textContent = "الصيغة: WebM — واتساب كيرفض هاد الصيغة فبزاف ديال الهواتف («غير مدعوم»). الحجم: " + (blob.size/1024).toFixed(0) + " KB · الأبعاد: " + stage.width + "×" + stage.height + " · المدة: " + fmt(w.len) + ". عاود التصدير من Chrome ولا Edge باش يخرج MP4.";
-            showFmtWarn("⚠️ خرج WebM ماشي MP4 — واتساب يقدر يرفضو. جرّب Chrome / Edge (أحدث نسخة) وعاود التصدير.");
-            setStatus("تسالى التصدير، ولكن بصيغة WebM — شوف التنبيه لتحت.", "err");
-          }
-          $("resultBox").classList.remove("hidden");
+          exportEl = null;
           try{ actx.close(); }catch(e){}
-          updateExportState();
+          // NEVER trust the recorder's claimed mime: read the real format
+          // from the file's own magic bytes, and name the download after
+          // what the bytes actually are. A WebM renamed .mp4 is exactly
+          // what made WhatsApp say "Something went wrong with this file".
+          var raw = new Blob(chunks, { type: rec.mimeType || "" });
+          detectBlobFormat(raw).then(function(det){
+            if(det.kind === "mp4"){
+              exporting = false; updateExportState();
+              presentVideoFile(raw, "mp4", w.len, "");
+            } else if(det.kind === "webm"){
+              setStatus("المتصفح سجّل WebM — كنحوّلوه دابا لـ MP4 حقيقي بـ ffmpeg باش يقبلو واتساب… يقدر ياخد شوية وقت، خليه حتى يسالي.");
+              convertWebmToMp4(raw).then(function(mp4Blob){
+                exporting = false; updateExportState();
+                if(mp4Blob){
+                  presentVideoFile(mp4Blob, "mp4", w.len, "تم تحويل WebM إلى MP4 حقيقي بـ ffmpeg داخل المتصفح. ");
+                } else {
+                  presentVideoFile(raw, "webm", w.len, "");
+                }
+              });
+            } else {
+              exporting = false; updateExportState();
+              var kind = (rec.mimeType && rec.mimeType.indexOf("mp4") > -1) ? "mp4" : "webm";
+              presentVideoFile(raw, kind, w.len, "تنبيه: ما قدرناش نتأكدو من الصيغة من داخل الملف. ");
+            }
+          });
         };
 
         mediaEl.addEventListener("loadedmetadata", function(){
@@ -791,6 +824,253 @@
           exporting = false; exportEl = null; updateExportState();
           setStatus("وقع مشكل فقراءة الملف أثناء التصدير.", "err");
           try{ actx.close(); }catch(e){}
+        });
+      });
+
+      /* ---------- real-format detection (magic bytes, never the name) ---------- */
+      function detectFormatFromBuffer(buf){
+        var u = new Uint8Array(buf);
+        function str(o, n){ var s = ""; for(var i = 0; i < n && o + i < u.length; i++) s += String.fromCharCode(u[o + i]); return s; }
+        if(u.length >= 4 && u[0] === 0x1A && u[1] === 0x45 && u[2] === 0xDF && u[3] === 0xA3) return { kind: "webm", label: "WebM" };
+        if(u.length >= 8 && str(4, 4) === "ftyp") return { kind: "mp4", label: "MP4" };
+        if(u.length >= 12 && str(0, 4) === "RIFF" && str(8, 4) === "WEBP") return { kind: "webp", label: "WebP" };
+        return { kind: "unknown", label: "غير معروفة" };
+      }
+      function detectBlobFormat(blob){
+        return blob.slice(0, 16).arrayBuffer().then(function(buf){
+          return detectFormatFromBuffer(buf);
+        }).catch(function(){ return { kind: "unknown", label: "غير معروفة" }; });
+      }
+
+      /* ---------- present a finished video file, honestly named ---------- */
+      function presentVideoFile(blob, kind, durSec, prefixNote){
+        var type = kind === "mp4" ? "video/mp4" : "video/webm";
+        var ext = kind === "mp4" ? "mp4" : "webm";
+        var file = new Blob([blob], { type: type });
+        var url = URL.createObjectURL(file);
+        var rv = $("resultVideo");
+        rv.src = url; rv.classList.remove("hidden");
+        $("resultImg").classList.add("hidden");
+        var dl = $("dlLink");
+        dl.href = url; dl.setAttribute("download", "sound-sticker." + ext);
+        dl.textContent = "⬇ تحميل الفيديو (." + ext + ")";
+        var sizeKB = (file.size / 1024).toFixed(0);
+        function info(durText){
+          $("resultInfo").innerHTML = esc(prefixNote || "") +
+            "الصيغة الحقيقية (مقروءة من داخل الملف): <b>" + (kind === "mp4" ? "MP4" : "WebM") + "</b> · الامتداد: <b dir='ltr'>." + ext + "</b> · الحجم: <b>" + sizeKB + " KB</b> · الأبعاد: <b>" + stage.width + "×" + stage.height + "</b> · المدة: <b>" + durText + "</b>" +
+            (kind === "mp4"
+              ? " · الصوت مدمج داخل الفيديو. هاد الملف غادي يتصيفط فواتساب كفيديو — إلا بغيتي ستيكر ديريكت، صدّر WebP بالزر الرئيسي."
+              : " · هادا WebM باسمو الحقيقي — واتساب كيرفض WebM، ما تصيفطوش ليه.");
+        }
+        info(fmt(durSec));
+        rv.onloadedmetadata = function(){
+          if(rv.duration && isFinite(rv.duration)) info(fmt(rv.duration));
+        };
+        if(kind === "mp4"){
+          showFmtWarn("");
+          setStatus("تسالى التصدير ✅ MP4 حقيقي واجد بالصوت — تأكد من الصيغة والحجم والمدة لتحت قبل ما تصيفط.", "ok");
+        } else {
+          showFmtWarn("⚠️ التحويل لـ MP4 ما نجحش، فالملف بقى WebM وتسمّى .webm باسمو الحقيقي (ماشي .mp4) — واتساب غادي يرفضو. عاود التصدير من Chrome ولا Edge، ولا تأكد من الاتصال، حيث المحوّل كيتحمّل من الإنترنت.");
+          setStatus("تسالى التصدير، ولكن الملف WebM — واتساب غادي يرفضو. شوف التنبيه لتحت.", "err");
+        }
+        $("resultBox").classList.remove("hidden");
+      }
+
+      /* ---------- ffmpeg.wasm fallback: WebM -> real MP4, loaded on demand ---------- */
+      var scriptCache = {};
+      function loadScriptOnce(src){
+        if(!scriptCache[src]){
+          scriptCache[src] = new Promise(function(res, rej){
+            var s = document.createElement("script");
+            s.src = src; s.async = true;
+            s.onload = function(){ res(); };
+            s.onerror = function(){ rej(new Error("script load failed")); };
+            document.head.appendChild(s);
+          });
+        }
+        return scriptCache[src];
+      }
+      var ffmpegState = { ff: null, loaded: false };
+      function convertWebmToMp4(webmBlob){
+        return loadScriptOnce("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.0/dist/ffmpeg.min.js").then(function(){
+          if(!window.FFmpeg || !window.FFmpeg.createFFmpeg) throw new Error("ffmpeg lib missing");
+          if(!ffmpegState.ff){
+            ffmpegState.ff = window.FFmpeg.createFFmpeg({
+              log: false,
+              corePath: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js"
+            });
+          }
+          var ff = ffmpegState.ff;
+          var loadP = ffmpegState.loaded ? Promise.resolve() : ff.load().then(function(){ ffmpegState.loaded = true; });
+          return loadP.then(function(){
+            return window.FFmpeg.fetchFile(webmBlob).then(function(data){
+              ff.FS("writeFile", "in.webm", data);
+              return ff.run("-i", "in.webm", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "out.mp4").then(function(){
+                var out = ff.FS("readFile", "out.mp4");
+                try{ ff.FS("unlink", "in.webm"); ff.FS("unlink", "out.mp4"); }catch(e){}
+                if(!out || !out.length) return null;
+                return new Blob([out.buffer], { type: "video/mp4" });
+              });
+            });
+          });
+        }).catch(function(){ return null; });
+      }
+
+      /* ---------- animated WebP sticker export (WhatsApp sticker format) ---------- */
+      function canvasWebpBlob(quality){
+        return new Promise(function(res){ stage.toBlob(function(b){ res(b); }, "image/webp", quality); });
+      }
+      function extractImageChunk(buf){
+        var u8 = new Uint8Array(buf);
+        if(u8.length < 12) return null;
+        var dv = new DataView(buf);
+        var off = 12;
+        while(off + 8 <= u8.length){
+          var id = String.fromCharCode(u8[off], u8[off + 1], u8[off + 2], u8[off + 3]);
+          var size = dv.getUint32(off + 4, true);
+          var total = 8 + size + (size % 2);
+          if(id === "VP8 " || id === "VP8L") return { id: id, bytes: u8.slice(off, Math.min(off + total, u8.length)) };
+          if(total <= 0) break;
+          off += total;
+        }
+        return null;
+      }
+      function u32le(v){ return [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255]; }
+      function u24le(v){ return [v & 255, (v >> 8) & 255, (v >> 16) & 255]; }
+      function chunkHeader(id, size){
+        return [id.charCodeAt(0), id.charCodeAt(1), id.charCodeAt(2), id.charCodeAt(3)].concat(u32le(size));
+      }
+      function buildAnimatedWebp(frames, w, h, durMs){
+        var vp8x = chunkHeader("VP8X", 10).concat([0x02, 0, 0, 0], u24le(w - 1), u24le(h - 1));
+        var anim = chunkHeader("ANIM", 6).concat([0, 0, 0, 255, 0, 0]);
+        var anmfParts = [], anmfTotal = 0;
+        frames.forEach(function(fr){
+          var contentLen = 16 + fr.bytes.length;
+          anmfParts.push({
+            head: chunkHeader("ANMF", contentLen).concat(u24le(0), u24le(0), u24le(w - 1), u24le(h - 1), u24le(durMs), [0]),
+            bytes: fr.bytes,
+            pad: contentLen % 2
+          });
+          anmfTotal += 8 + contentLen + (contentLen % 2);
+        });
+        var riffSize = 4 + vp8x.length + anim.length + anmfTotal;
+        var parts = [new Uint8Array([82, 73, 70, 70].concat(u32le(riffSize), [87, 69, 66, 80])),
+                     new Uint8Array(vp8x), new Uint8Array(anim)];
+        anmfParts.forEach(function(p){
+          parts.push(new Uint8Array(p.head));
+          parts.push(p.bytes);
+          if(p.pad) parts.push(new Uint8Array([0]));
+        });
+        return new Blob(parts, { type: "image/webp" });
+      }
+      function presentStickerFile(blob, durSec, frameCount){
+        detectBlobFormat(blob).then(function(det){
+          var url = URL.createObjectURL(blob);
+          var img = $("resultImg");
+          img.src = url; img.classList.remove("hidden");
+          var rv = $("resultVideo");
+          rv.classList.add("hidden"); try{ rv.removeAttribute("src"); rv.load(); }catch(e){}
+          var dl = $("dlLink");
+          dl.href = url; dl.setAttribute("download", "sticker.webp");
+          dl.textContent = "⬇ تحميل الستيكر (.webp)";
+          var sizeKB = (blob.size / 1024).toFixed(0);
+          var over = blob.size > 500 * 1024;
+          $("resultInfo").innerHTML =
+            "الصيغة الحقيقية (مقروءة من داخل الملف): <b>WebP" + (frameCount > 1 ? " متحرك" : " ثابت") + "</b> · الامتداد: <b dir='ltr'>.webp</b> · الحجم: <b>" + sizeKB + " KB</b> · الأبعاد: <b>" + stage.width + "×" + stage.height + "</b> · المدة: <b>" + (frameCount > 1 ? fmt(durSec) : "—") + "</b> · الإطارات: <b>" + frameCount + "</b>. هادا ستيكر واتساب — صامت، حيث الملصقات ما فيهاش الصوت." +
+            ((stage.width !== 512 || stage.height !== 512) ? " <b>تنبيه:</b> واتساب كيبغي الستيكر 512×512 بالضبط — بدّل حجم الإخراج للمربع وعاود التصدير." : "") +
+            (over ? " <b>تنبيه:</b> الحجم فات 500 KB، وهو حد الملصقات المتحركة فواتساب — قصّر المقطع وعاود التصدير." : "");
+          if(det.kind !== "webp"){
+            showFmtWarn("⚠️ المتصفح ما خرّجش WebP حقيقي — جرّب Chrome ولا Edge باش يخرج الستيكر.");
+            setStatus("التصدير ما عطاش WebP حقيقي — جرّب Chrome ولا Edge.", "err");
+          } else {
+            showFmtWarn(over ? "الستيكر خرج، ولكن الحجم فات حد واتساب (500 KB) — شوف التنبيه لتحت." : "");
+            setStatus("تسالى التصدير ✅ الستيكر WebP واجد — تأكد من الصيغة والحجم لتحت، ومن بعد صيفطو كستيكر من واتساب.", "ok");
+          }
+          $("resultBox").classList.remove("hidden");
+        });
+      }
+
+      $("btnExportSticker").addEventListener("click", function(){
+        if(exporting) return;
+        if(!webpEncodeSupported()){
+          setStatus("هاد المتصفح ما كيدعمش إنشاء WebP — حلّ الصفحة فـ Chrome ولا Edge باش تصدّر ستيكر.", "err");
+          return;
+        }
+        if(mode === "image"){
+          if(!imgReady) return;
+          pauseAll();
+          exporting = true; updateExportState();
+          $("resultBox").classList.add("hidden");
+          showFmtWarn("");
+          setStatus("كنصدّرو الستيكر WebP…");
+          setTimeout(function(){
+            canvasWebpBlob(0.92).then(function(b){
+              exporting = false; updateExportState();
+              if(!b){ setStatus("ما قدرناش نخرجو WebP من هاد المتصفح.", "err"); return; }
+              presentStickerFile(b, 0, 1);
+            });
+          }, 60);
+          return;
+        }
+        var w = currentWindow();
+        if(w.len <= 0.05){ setStatus("المقطع قصير بزاف — كبّر شوية مدة التقطيع.", "err"); return; }
+        pauseAll();
+        exporting = true; updateExportState();
+        $("resultBox").classList.add("hidden");
+        showFmtWarn("");
+        setStatus("كنصدّرو الستيكر WebP المتحرك… خليه حتى يسالي (" + fmt(w.len) + ").");
+        var mediaEl = document.createElement("video");
+        mediaEl.muted = true; mediaEl.playsInline = true; mediaEl.preload = "auto"; mediaEl.src = videoURL;
+        exportEl = mediaEl;
+        var frames = [];
+        var chain = Promise.resolve();
+        var FRAME_MS = 100;
+        function capture(){
+          chain = chain.then(function(){
+            return canvasWebpBlob(0.78).then(function(b){
+              if(!b) return;
+              return b.arrayBuffer().then(function(buf){
+                var c = extractImageChunk(buf);
+                if(c) frames.push(c);
+              });
+            });
+          });
+        }
+        var capIv = null, chkIv = null, doneFlag = false;
+        function finish(){
+          if(doneFlag) return; doneFlag = true;
+          if(capIv) clearInterval(capIv);
+          if(chkIv) clearInterval(chkIv);
+          try{ mediaEl.pause(); }catch(e){}
+          chain.then(function(){
+            exporting = false; exportEl = null; updateExportState();
+            if(!frames.length){
+              setStatus("ما قدرناش نصاوبو ستيكر WebP من هاد الفيديو فهاد المتصفح — جرّب Chrome ولا Edge.", "err");
+              return;
+            }
+            var blob = buildAnimatedWebp(frames, stage.width, stage.height, FRAME_MS);
+            presentStickerFile(blob, frames.length * FRAME_MS / 1000, frames.length);
+          });
+        }
+        mediaEl.addEventListener("loadedmetadata", function(){
+          try{ mediaEl.currentTime = w.start; }catch(e){}
+        });
+        mediaEl.addEventListener("seeked", function onSeek(){
+          mediaEl.removeEventListener("seeked", onSeek);
+          mediaEl.play().catch(function(){ finish(); });
+          capture();
+          capIv = setInterval(capture, FRAME_MS);
+          var startedAt = Date.now();
+          chkIv = setInterval(function(){
+            var elapsed = (Date.now() - startedAt) / 1000;
+            if(mediaEl.currentTime >= w.start + w.len - 0.03 || mediaEl.ended || elapsed > w.len + 1.5) finish();
+          }, 60);
+        });
+        mediaEl.addEventListener("error", function(){
+          if(capIv) clearInterval(capIv);
+          if(chkIv) clearInterval(chkIv);
+          exporting = false; exportEl = null; updateExportState();
+          setStatus("وقع مشكل فقراءة الفيديو أثناء تصدير الستيكر.", "err");
         });
       });
 
