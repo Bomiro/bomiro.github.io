@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>صانع ستيكر بالصوت — Sound Sticker Maker</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#f4f4f1; --surface:#ffffff; --surface2:#ececea; --ink:#191a17; --muted:#5c6058;
+        --line:#d8d8d2; --accent:#128c4a; --accent-ink:#ffffff; --accent-soft:#e2f4e9;
+        --warn:#b3540a; --danger:#b3261e; --stage:#101210;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#131413; --surface:#1d1f1d; --surface2:#262826; --ink:#f0f1ec; --muted:#a7aba1;
+          --line:#383a36; --accent:#2bd576; --accent-ink:#0b2013; --accent-soft:#173526;
+          --warn:#f0a35e; --danger:#ff8a80; --stage:#0a0b0a;
+        }
+      }
+      html{ color-scheme: light dark; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Segoe UI", Tahoma, system-ui, -apple-system, Arial, sans-serif;
+        line-height:1.55;
+      }
+      .wrap{ max-width:1120px; margin:0 auto; padding:20px 16px 56px; }
+      header.top{ margin-bottom:18px; }
+      header.top h1{ font-size:clamp(24px,4.5vw,36px); margin:0 0 6px; font-weight:800; letter-spacing:-.01em; }
+      header.top p{ margin:0; color:var(--muted); font-size:15px; max-width:62ch; }
+      header.top p b{ color:var(--ink); }
+
+      .tabs{ display:flex; gap:8px; margin:18px 0; flex-wrap:wrap; }
+      .tab{
+        flex:1 1 220px; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px;
+        background:var(--surface); color:var(--ink); cursor:pointer; text-align:right;
+        font:inherit; font-weight:700; font-size:15px; min-height:52px;
+      }
+      .tab small{ display:block; font-weight:400; color:var(--muted); font-size:12.5px; margin-top:2px; }
+      .tab[aria-selected="true"]{ border-color:var(--accent); background:var(--accent-soft); }
+
+      .layout{ display:grid; grid-template-columns:1fr 400px; gap:18px; align-items:start; }
+      @media (max-width:880px){ .layout{ grid-template-columns:1fr; } }
+
+      .card{
+        background:var(--surface); border:1px solid var(--line); border-radius:14px;
+        padding:16px; margin-bottom:14px;
+      }
+      .card h2{ font-size:16px; margin:0 0 4px; font-weight:800; }
+      .card h2 .num{
+        display:inline-flex; align-items:center; justify-content:center;
+        width:24px; height:24px; border-radius:50%; background:var(--accent); color:var(--accent-ink);
+        font-size:13px; margin-inline-end:8px; vertical-align:2px;
+      }
+      .card .hint{ color:var(--muted); font-size:13px; margin:0 0 12px; }
+
+      .drop{
+        border:1.5px dashed var(--line); border-radius:12px; padding:18px 14px; text-align:center;
+        background:var(--surface2); cursor:pointer; transition:border-color .15s, background .15s;
+      }
+      .drop:hover, .drop.over{ border-color:var(--accent); }
+      .drop .big{ font-size:28px; line-height:1; display:block; margin-bottom:6px; }
+      .drop .t{ font-weight:700; font-size:14.5px; display:block; }
+      .drop .s{ color:var(--muted); font-size:12.5px; display:block; margin-top:2px; }
+      .drop input{ display:none; }
+      .fileinfo{ font-size:13px; margin-top:10px; color:var(--muted); word-break:break-all; }
+      .fileinfo b{ color:var(--ink); }
+
+      label.f{ display:block; font-size:13.5px; font-weight:700; margin:14px 0 6px; }
+      label.f:first-of-type{ margin-top:4px; }
+      .rowline{ display:flex; align-items:center; gap:10px; }
+      .rowline output{ font-variant-numeric:tabular-nums; font-size:13px; min-width:74px; text-align:left; color:var(--muted); direction:ltr; }
+      input[type="range"]{ flex:1; accent-color:var(--accent); min-height:36px; }
+      input[type="text"]{
+        width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:10px;
+        background:var(--surface); color:var(--ink); font:inherit; font-size:14.5px;
+      }
+      input[type="color"]{ width:52px; height:38px; padding:2px; border:1px solid var(--line); border-radius:10px; background:var(--surface); cursor:pointer; }
+      select{
+        padding:8px 10px; border:1px solid var(--line); border-radius:10px;
+        background:var(--surface); color:var(--ink); font:inherit; font-size:14px;
+      }
+      .seg{ display:flex; gap:6px; flex-wrap:wrap; }
+      .seg button{
+        border:1px solid var(--line); background:var(--surface); color:var(--ink);
+        border-radius:10px; padding:8px 12px; font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; min-height:40px;
+      }
+      .seg button[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+
+      .trimbar{ position:relative; height:12px; background:var(--surface2); border-radius:6px; margin:10px 0 2px; overflow:hidden; }
+      .trimbar .sel{ position:absolute; top:0; bottom:0; background:var(--accent); opacity:.85; border-radius:6px; }
+      .durline{ display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-top:8px; flex-wrap:wrap; gap:6px; }
+      .durline .len{ font-weight:800; color:var(--ink); }
+      .durline .len.over{ color:var(--danger); }
+      .durline .len.ok{ color:var(--accent); }
+
+      .stagebox{
+        background:var(--stage); border-radius:14px; padding:14px; text-align:center;
+      }
+      .stagebox canvas{
+        width:100%; max-width:340px; height:auto; border-radius:8px; display:block; margin:0 auto;
+        background:#000;
+      }
+      .transport{ display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap; }
+      .btn{
+        border:1px solid var(--line); background:var(--surface); color:var(--ink);
+        border-radius:10px; padding:9px 16px; font:inherit; font-size:14px; font-weight:700; cursor:pointer; min-height:44px;
+      }
+      .btn.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+      .btn:disabled{ opacity:.45; cursor:not-allowed; }
+      .progressline{ height:8px; background:var(--surface2); border-radius:4px; overflow:hidden; margin-top:12px; }
+      .progressline i{ display:block; height:100%; width:0%; background:var(--accent); transition:width .1s linear; }
+
+      .exportbtn{
+        width:100%; padding:15px; font-size:17px; font-weight:800; border:none; border-radius:12px;
+        background:var(--accent); color:var(--accent-ink); cursor:pointer; min-height:56px;
+      }
+      .exportbtn:disabled{ opacity:.45; cursor:not-allowed; }
+      .status{ font-size:13.5px; margin-top:10px; min-height:20px; }
+      .status.err{ color:var(--danger); }
+      .status.ok{ color:var(--accent); }
+
+      .result video{ width:100%; max-width:340px; border-radius:8px; display:block; margin:0 auto 12px; background:#000; }
+      .dl{
+        display:block; text-align:center; text-decoration:none; padding:13px; border-radius:12px;
+        background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:15.5px; min-height:48px;
+      }
+      .note{ font-size:12.5px; color:var(--muted); margin-top:10px; }
+      .hidden{ display:none !important; }
+      .rec-dot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--danger); margin-inline-end:6px; animation:blink 1s infinite; vertical-align:1px; }
+      @keyframes blink{ 50%{ opacity:.2; } }
+      @media (prefers-reduced-motion: reduce){ .rec-dot{ animation:none; } .progressline i{ transition:none; } }
+      .sticky{ position:sticky; top:14px; }
+      @media (max-width:880px){ .sticky{ position:static; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1>صانع ستيكر بالصوت</h1>
+        <p>حوّل أي فيديو قصير فيه الصوت إلى <b>ستيكر فيديو 512×512</b> — حتى <b>3 ثواني</b> — والصوت كيبقى <b>داخل الفيديو نفسه</b>. قصّ، عدّل الأبعاد، وصدّر.</p>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="طريقة الإنشاء">
+        <button class="tab" id="tabVideo" role="tab" aria-selected="true">
+          🎬 فيديو جاهز فيه الصوت
+          <small>الطريقة الرئيسية — كترفع فيديو واجد وكتحوّلو لستيكر</small>
+        </button>
+        <button class="tab" id="tabImage" role="tab" aria-selected="false">
+          🖼️ صورة + صوت
+          <small>صورة ثابتة + ملف صوتي أو تسجيل بالميكرو</small>
+        </button>
+      </div>
+
+      <div class="layout">
+        <div class="controls">
+
+          <!-- ======== VIDEO MODE ======== -->
+          <section id="panelVideo">
+            <div class="card">
+              <h2><span class="num">1</span>رفع الفيديو</h2>
+              <p class="hint">اختار فيديو فيه الصوت من الجهاز — MP4, WebM, MOV…</p>
+              <label class="drop" id="dropVideo">
+                <span class="big">🎬</span>
+                <span class="t">اضغط هنا لاختيار فيديو</span>
+                <span class="s">أو جرّ الملف وطيحو هنا</span>
+                <input type="file" id="fileVideo" accept="video/*" />
+              </label>
+              <div class="fileinfo" id="infoVideo">ما تختار حتى فيديو بعد.</div>
+            </div>
+
+            <div class="card" id="trimCard">
+              <h2><span class="num">2</span>التقطيع — Trim</h2>
+              <p class="hint">حدّد البداية والنهاية. الستيكر ما يقدرش يفوت <b>3 ثواني</b> — إلا زدتي، كنقصّو تلقائياً.</p>
+              <div class="trimbar"><div class="sel" id="trimSel"></div></div>
+              <label class="f" for="trimStart">البداية</label>
+              <div class="rowline">
+                <input type="range" id="trimStart" min="0" max="0" step="0.05" value="0" disabled />
+                <output id="outStart">0.00s</output>
+              </div>
+              <label class="f" for="trimEnd">النهاية</label>
+              <div class="rowline">
+                <input type="range" id="trimEnd" min="0" max="0" step="0.05" value="0" disabled />
+                <output id="outEnd">0.00s</output>
+              </div>
+              <div class="durline">
+                <span>مدة المقطع: <span class="len" id="clipLen">—</span></span>
+                <span>الحد الأقصى: 3.00s</span>
+              </div>
+              <div class="transport" style="justify-content:flex-start; margin-top:12px;">
+                <button class="btn" id="btnFirst3" disabled>⏮ أول 3 ثواني</button>
+                <button class="btn" id="btnPlayTrim" disabled>▶ تشغيل المقطع المختار</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======== IMAGE MODE ======== -->
+          <section id="panelImage" class="hidden">
+            <div class="card">
+              <h2><span class="num">1</span>رفع الصورة</h2>
+              <p class="hint">الصورة كتولّي هي وجه الستيكر.</p>
+              <label class="drop" id="dropImage">
+                <span class="big">🖼️</span>
+                <span class="t">اضغط هنا لاختيار صورة</span>
+                <span class="s">أو جرّ الملف وطيحو هنا</span>
+                <input type="file" id="fileImage" accept="image/*" />
+              </label>
+              <div class="fileinfo" id="infoImage">ما تختارت حتى صورة بعد.</div>
+            </div>
+
+            <div class="card">
+              <h2><span class="num">2</span>الصوت</h2>
+              <p class="hint">رفع ملف صوتي، أو سجّل صوتك بالميكرو. الستيكر كياخد حتى 3 ثواني من الصوت.</p>
+              <label class="drop" id="dropAudio">
+                <span class="big">🎵</span>
+                <span class="t">اضغط هنا لاختيار ملف صوتي</span>
+                <span class="s">MP3, WAV, OGG, M4A…</span>
+                <input type="file" id="fileAudio" accept="audio/*" />
+              </label>
+              <div class="transport" style="justify-content:flex-start; margin-top:12px;">
+                <button class="btn" id="btnRec">🎙️ تسجيل بالميكرو</button>
+                <button class="btn hidden" id="btnStopRec">⏹ وقّف التسجيل</button>
+              </div>
+              <div class="fileinfo" id="infoAudio">ما كاين حتى صوت بعد.</div>
+              <label class="f" for="audioStart">بداية الصوت</label>
+              <div class="rowline">
+                <input type="range" id="audioStart" min="0" max="0" step="0.05" value="0" disabled />
+                <output id="outAudioStart">0.00s</output>
+              </div>
+              <div class="durline">
+                <span>مدة الستيكر: <span class="len" id="audioLen">—</span></span>
+                <span>الحد الأقصى: 3.00s</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- ======== FRAME / DIMENSIONS (shared) ======== -->
+          <div class="card">
+            <h2><span class="num">3</span>الأبعاد والإطار</h2>
+            <p class="hint">حجم الستيكر النهائي، وكيفاش كيتعمّر الإطار بالصورة/الفيديو.</p>
+            <label class="f">حجم الإخراج</label>
+            <div class="seg" id="sizeSeg">
+              <button data-size="512x512" aria-pressed="true"><span dir="ltr">512 × 512</span> — مربع (واتساب)</button>
+              <button data-size="512x288" aria-pressed="false"><span dir="ltr">512 × 288</span> — عريض</button>
+              <button data-size="288x512" aria-pressed="false"><span dir="ltr">288 × 512</span> — طويل</button>
+            </div>
+            <label class="f">طريقة الملء</label>
+            <div class="seg" id="fitSeg">
+              <button data-fit="cover" aria-pressed="true">قصّ وعمّر الإطار</button>
+              <button data-fit="contain" aria-pressed="false">بيّن كلشي (بلا قصّ)</button>
+            </div>
+            <label class="f" for="zoom">التكبير / الزوم</label>
+            <div class="rowline">
+              <input type="range" id="zoom" min="1" max="3" step="0.01" value="1" />
+              <output id="outZoom">100%</output>
+            </div>
+            <label class="f" for="offX">الإزاحة يمين / يسار</label>
+            <div class="rowline">
+              <input type="range" id="offX" min="-260" max="260" step="1" value="0" />
+              <output id="outOffX">0px</output>
+            </div>
+            <label class="f" for="offY">الإزاحة لفوق / لتحت</label>
+            <div class="rowline">
+              <input type="range" id="offY" min="-260" max="260" step="1" value="0" />
+              <output id="outOffY">0px</output>
+            </div>
+            <label class="f" for="bgColor">لون الخلفية (كيبان غير إلا اخترتي «بيّن كلشي»)</label>
+            <div class="rowline">
+              <input type="color" id="bgColor" value="#000000" />
+              <button class="btn" id="btnResetFrame" type="button">↺ إعادة ضبط الإطار</button>
+            </div>
+            <label class="f" for="caption">نص فوق الستيكر (اختياري)</label>
+            <input type="text" id="caption" placeholder="مثال: ههههه 😂" maxlength="40" />
+          </div>
+        </div>
+
+        <!-- ======== PREVIEW + EXPORT ======== -->
+        <div class="sticky">
+          <div class="card" style="padding:0; overflow:hidden;">
+            <div class="stagebox">
+              <canvas id="stage" width="512" height="512"></canvas>
+              <div class="transport">
+                <button class="btn primary" id="btnPlay" disabled>▶ تشغيل المعاينة</button>
+                <button class="btn" id="btnRestart" disabled>⏮ من البداية</button>
+              </div>
+              <div class="progressline"><i id="progFill"></i></div>
+              <div class="durline" style="color:#9a9d96;">
+                <span id="timeNow">0.00s</span><span id="timeInfo">المعاينة كتلعب غير المقطع المختار، بالصوت</span>
+              </div>
+            </div>
+            <div style="padding:16px;">
+              <button class="exportbtn" id="btnExport" disabled>⬇ تصدير الستيكر (فيديو بالصوت)</button>
+              <div class="status" id="status"></div>
+              <div class="result hidden" id="resultBox" style="margin-top:14px;">
+                <video id="resultVideo" controls playsinline loop></video>
+                <a class="dl" id="dlLink" href="#" download="sound-sticker.webm">⬇ تحميل الستيكر (.webm)</a>
+                <p class="note" id="resultInfo"></p>
+              </div>
+              <p class="note">الملف المُصدَّر هو فيديو <b>WebM</b> قصير فيه الصوت مدمج — كيتصيفط فواتساب كفيديو، وكيتحوّل لستيكر بأي تطبيق ستيكرز. كلشي كيتصاوب فالمتصفح ديالك، حتى ملف ما كيتصيفط لشي سيرفر.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- hidden media sources -->
+    <video id="srcVideo" class="hidden" playsinline preload="auto"></video>
+    <audio id="srcAudio" class="hidden" preload="auto"></audio>
+
+    <script>
+    (function(){
+      "use strict";
+      var $ = function(id){ return document.getElementById(id); };
+      var MAXLEN = 3;
+
+      var stage = $("stage"), sctx = stage.getContext("2d");
+      var srcVideo = $("srcVideo"), srcAudio = $("srcAudio");
+
+      var mode = "video"; // 'video' | 'image'
+      var videoURL = null, videoReady = false, videoDur = 0;
+      var trimStart = 0, trimEnd = 0;
+      var imgEl = new Image(), imgReady = false, imgURL = null;
+      var audioURL = null, audioReady = false, audioDur = 0, audioStart = 0;
+      var playing = false;
+      var exporting = false, exportEl = null;
+
+      // frame settings
+      var zoom = 1, offX = 0, offY = 0, fit = "cover", bg = "#000000", caption = "";
+
+      function fmt(t){ return (Math.max(0,t)).toFixed(2) + "s"; }
+      function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
+      function setStatus(msg, cls){
+        var s = $("status"); s.textContent = msg || ""; s.className = "status" + (cls ? " " + cls : "");
+      }
+
+      /* ---------- tabs ---------- */
+      function setMode(m){
+        mode = m;
+        $("tabVideo").setAttribute("aria-selected", m === "video" ? "true" : "false");
+        $("tabImage").setAttribute("aria-selected", m === "image" ? "true" : "false");
+        $("panelVideo").classList.toggle("hidden", m !== "video");
+        $("panelImage").classList.toggle("hidden", m !== "image");
+        pauseAll();
+        updateExportState();
+      }
+      $("tabVideo").addEventListener("click", function(){ setMode("video"); });
+      $("tabImage").addEventListener("click", function(){ setMode("image"); });
+
+      /* ---------- file helpers ---------- */
+      function bindDrop(dropId, inputId, cb){
+        var drop = $(dropId), input = $(inputId);
+        input.addEventListener("change", function(){ if(input.files && input.files[0]) cb(input.files[0]); });
+        ["dragover","dragenter"].forEach(function(ev){
+          drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
+        });
+        ["dragleave","drop"].forEach(function(ev){
+          drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); });
+        });
+        drop.addEventListener("drop", function(e){
+          var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if(f) cb(f);
+        });
+      }
+
+      bindDrop("dropVideo", "fileVideo", function(f){
+        if(videoURL) URL.revokeObjectURL(videoURL);
+        videoURL = URL.createObjectURL(f);
+        videoReady = false;
+        srcVideo.src = videoURL;
+        $("infoVideo").innerHTML = "الفيديو: <b>" + esc(f.name) + "</b> — كنحمّلوه…";
+      });
+
+      bindDrop("dropImage", "fileImage", function(f){
+        if(imgURL) URL.revokeObjectURL(imgURL);
+        imgURL = URL.createObjectURL(f);
+        imgReady = false;
+        imgEl.onload = function(){
+          imgReady = true;
+          $("infoImage").innerHTML = "الصورة: <b>" + esc(f.name) + "</b> — " + imgEl.naturalWidth + "×" + imgEl.naturalHeight;
+          updateExportState();
+        };
+        imgEl.onerror = function(){ setStatus("هاد الصورة ما تقراتش. جرّب صورة أخرى.", "err"); };
+        imgEl.src = imgURL;
+        $("infoImage").innerHTML = "الصورة: <b>" + esc(f.name) + "</b> — كنحمّلوها…";
+      });
+
+      function setAudioSource(url, name){
+        if(audioURL && audioURL !== url) URL.revokeObjectURL(audioURL);
+        audioURL = url; audioReady = false;
+        srcAudio.src = url;
+        $("infoAudio").innerHTML = "الصوت: <b>" + esc(name) + "</b> — كنحمّلوه…";
+      }
+      bindDrop("dropAudio", "fileAudio", function(f){ setAudioSource(URL.createObjectURL(f), f.name); });
+
+      /* ---------- media metadata ---------- */
+      srcVideo.addEventListener("loadedmetadata", function(){
+        videoReady = true; videoDur = srcVideo.duration || 0;
+        trimStart = 0; trimEnd = Math.min(MAXLEN, videoDur);
+        var ts = $("trimStart"), te = $("trimEnd");
+        ts.max = videoDur; te.max = videoDur; ts.disabled = false; te.disabled = false;
+        ts.value = trimStart; te.value = trimEnd;
+        $("btnFirst3").disabled = false; $("btnPlayTrim").disabled = false;
+        $("infoVideo").innerHTML = "الفيديو واجد — المدة الكاملة: <b>" + fmt(videoDur) + "</b> · الأبعاد: <b>" +
+          srcVideo.videoWidth + "×" + srcVideo.videoHeight + "</b>";
+        try{ srcVideo.currentTime = 0; }catch(e){}
+        syncTrimUI(); updateExportState();
+      });
+      srcVideo.addEventListener("error", function(){
+        if(videoURL) setStatus("هاد الفيديو ما تقراش فالمتصفح. جرّب MP4 أو WebM.", "err");
+      });
+
+      srcAudio.addEventListener("loadedmetadata", function(){
+        audioReady = true; audioDur = srcAudio.duration || 0;
+        audioStart = 0;
+        var as = $("audioStart");
+        as.max = Math.max(0, audioDur - 0.1); as.disabled = false; as.value = 0;
+        $("infoAudio").innerHTML = "الصوت واجد — المدة الكاملة: <b>" + fmt(audioDur) + "</b>";
+        syncAudioUI(); updateExportState();
+      });
+      srcAudio.addEventListener("error", function(){
+        if(audioURL) setStatus("هاد الملف الصوتي ما تقراش. جرّب MP3 أو WAV.", "err");
+      });
+
+      /* ---------- trim controls ---------- */
+      function syncTrimUI(){
+        $("outStart").textContent = fmt(trimStart);
+        $("outEnd").textContent = fmt(trimEnd);
+        var len = trimEnd - trimStart;
+        var el = $("clipLen");
+        el.textContent = fmt(len);
+        el.className = "len " + (len > MAXLEN + 0.001 ? "over" : "ok");
+        if(videoDur > 0){
+          var sel = $("trimSel");
+          sel.style.right = (trimStart / videoDur * 100) + "%";
+          sel.style.width = (len / videoDur * 100) + "%";
+        }
+      }
+      $("trimStart").addEventListener("input", function(){
+        trimStart = parseFloat(this.value);
+        if(trimEnd - trimStart > MAXLEN) trimEnd = trimStart + MAXLEN;
+        if(trimEnd - trimStart < 0.2){ trimEnd = trimStart + 0.2; if(trimEnd > videoDur){ trimEnd = videoDur; trimStart = trimEnd - 0.2; this.value = trimStart; } }
+        $("trimEnd").value = trimEnd;
+        if(srcVideo.currentTime < trimStart || srcVideo.currentTime > trimEnd){ try{ srcVideo.currentTime = trimStart; }catch(e){} }
+        syncTrimUI();
+      });
+      $("trimEnd").addEventListener("input", function(){
+        trimEnd = parseFloat(this.value);
+        if(trimEnd - trimStart > MAXLEN) trimStart = trimEnd - MAXLEN;
+        if(trimEnd - trimStart < 0.2){ trimStart = trimEnd - 0.2; if(trimStart < 0){ trimStart = 0; trimEnd = 0.2; this.value = trimEnd; } }
+        $("trimStart").value = trimStart;
+        syncTrimUI();
+      });
+      $("btnFirst3").addEventListener("click", function(){
+        trimStart = 0; trimEnd = Math.min(MAXLEN, videoDur);
+        $("trimStart").value = trimStart; $("trimEnd").value = trimEnd;
+        try{ srcVideo.currentTime = 0; }catch(e){}
+        syncTrimUI();
+      });
+      $("btnPlayTrim").addEventListener("click", function(){
+        try{ srcVideo.currentTime = trimStart; }catch(e){}
+        playAll();
+      });
+
+      /* ---------- audio controls (image mode) ---------- */
+      function audioClipLen(){ return Math.max(0, Math.min(MAXLEN, audioDur - audioStart)); }
+      function syncAudioUI(){
+        $("outAudioStart").textContent = fmt(audioStart);
+        var el = $("audioLen");
+        el.textContent = audioReady ? fmt(audioClipLen()) : "—";
+        el.className = "len ok";
+      }
+      $("audioStart").addEventListener("input", function(){
+        audioStart = parseFloat(this.value);
+        try{ srcAudio.currentTime = audioStart; }catch(e){}
+        syncAudioUI();
+      });
+
+      /* ---------- mic recording ---------- */
+      var mediaRec = null, recChunks = [], recStream = null;
+      $("btnRec").addEventListener("click", function(){
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+          setStatus("المتصفح ما كيدعمش التسجيل بالميكرو.", "err"); return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+          recStream = stream; recChunks = [];
+          mediaRec = new MediaRecorder(stream);
+          mediaRec.ondataavailable = function(e){ if(e.data && e.data.size) recChunks.push(e.data); };
+          mediaRec.onstop = function(){
+            var blob = new Blob(recChunks, { type: mediaRec.mimeType || "audio/webm" });
+            setAudioSource(URL.createObjectURL(blob), "تسجيل بالميكرو");
+            if(recStream){ recStream.getTracks().forEach(function(t){ t.stop(); }); recStream = null; }
+            $("btnRec").classList.remove("hidden"); $("btnStopRec").classList.add("hidden");
+            $("btnRec").innerHTML = "🎙️ تسجيل بالميكرو";
+          };
+          mediaRec.start();
+          $("btnRec").classList.add("hidden"); $("btnStopRec").classList.remove("hidden");
+          $("infoAudio").innerHTML = "<span class='rec-dot'></span>كنسجّلو… هضر دابا.";
+        }).catch(function(){
+          setStatus("ما قدرناش نوصل للميكرو. عطي الإذن أو رفع ملف صوتي.", "err");
+        });
+      });
+      $("btnStopRec").addEventListener("click", function(){ if(mediaRec && mediaRec.state !== "inactive") mediaRec.stop(); });
+
+      /* ---------- frame controls ---------- */
+      $("sizeSeg").addEventListener("click", function(e){
+        var b = e.target.closest("button"); if(!b) return;
+        this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+        b.setAttribute("aria-pressed","true");
+        var parts = b.getAttribute("data-size").split("x");
+        stage.width = parseInt(parts[0],10); stage.height = parseInt(parts[1],10);
+        stage.style.aspectRatio = parts[0] + " / " + parts[1];
+      });
+      $("fitSeg").addEventListener("click", function(e){
+        var b = e.target.closest("button"); if(!b) return;
+        this.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+        b.setAttribute("aria-pressed","true");
+        fit = b.getAttribute("data-fit");
+      });
+      $("zoom").addEventListener("input", function(){ zoom = parseFloat(this.value); $("outZoom").textContent = Math.round(zoom*100) + "%"; });
+      $("offX").addEventListener("input", function(){ offX = parseInt(this.value,10); $("outOffX").textContent = offX + "px"; });
+      $("offY").addEventListener("input", function(){ offY = parseInt(this.value,10); $("outOffY").textContent = offY + "px"; });
+      $("bgColor").addEventListener("input", function(){ bg = this.value; });
+      $("caption").addEventListener("input", function(){ caption = this.value; });
+      $("btnResetFrame").addEventListener("click", function(){
+        zoom = 1; offX = 0; offY = 0;
+        $("zoom").value = 1; $("offX").value = 0; $("offY").value = 0;
+        $("outZoom").textContent = "100%"; $("outOffX").textContent = "0px"; $("outOffY").textContent = "0px";
+      });
+
+      /* ---------- drawing ---------- */
+      function drawMedia(el, sw, sh){
+        var cw = stage.width, ch = stage.height;
+        sctx.fillStyle = bg; sctx.fillRect(0,0,cw,ch);
+        if(el && sw > 0 && sh > 0){
+          var base = (fit === "cover") ? Math.max(cw/sw, ch/sh) : Math.min(cw/sw, ch/sh);
+          var sc = base * zoom;
+          var dw = sw*sc, dh = sh*sc;
+          var dx = (cw - dw)/2 + offX, dy = (ch - dh)/2 + offY;
+          try{ sctx.drawImage(el, dx, dy, dw, dh); }catch(e){}
+        } else {
+          sctx.fillStyle = "#3a3d3a";
+          sctx.font = "700 22px 'Segoe UI', Tahoma, sans-serif";
+          sctx.textAlign = "center"; sctx.textBaseline = "middle";
+          sctx.fillText(mode === "video" ? "ارفع فيديو باش تبدا" : "ارفع صورة باش تبدا", cw/2, ch/2);
+        }
+        if(caption){
+          sctx.font = "800 " + Math.round(stage.width * 0.075) + "px 'Segoe UI', Tahoma, sans-serif";
+          sctx.textAlign = "center"; sctx.textBaseline = "bottom";
+          sctx.lineWidth = Math.max(4, stage.width * 0.012);
+          sctx.strokeStyle = "rgba(0,0,0,0.85)";
+          var y = stage.height - stage.height * 0.045;
+          sctx.strokeText(caption, stage.width/2, y);
+          sctx.fillStyle = "#ffffff";
+          sctx.fillText(caption, stage.width/2, y);
+        }
+      }
+
+      function currentWindow(){
+        if(mode === "video") return { start: trimStart, len: Math.max(0, trimEnd - trimStart) };
+        return { start: audioStart, len: audioReady ? audioClipLen() : 0 };
+      }
+
+      function tick(){
+        if(exporting && exportEl){
+          drawMedia(exportEl, exportEl.videoWidth, exportEl.videoHeight);
+        } else if(mode === "video"){
+          if(videoReady) drawMedia(srcVideo, srcVideo.videoWidth, srcVideo.videoHeight);
+          else drawMedia(null, 0, 0);
+          if(playing && videoReady){
+            if(srcVideo.currentTime >= trimEnd - 0.02 || srcVideo.ended){
+              try{ srcVideo.currentTime = trimStart; }catch(e){}
+              srcVideo.play().catch(function(){});
+            }
+            var w = currentWindow();
+            var p = w.len > 0 ? (srcVideo.currentTime - w.start) / w.len : 0;
+            $("progFill").style.width = Math.min(100, Math.max(0, p*100)) + "%";
+            $("timeNow").textContent = fmt(Math.max(0, srcVideo.currentTime - w.start)) + " / " + fmt(w.len);
+          }
+        } else {
+          if(imgReady) drawMedia(imgEl, imgEl.naturalWidth, imgEl.naturalHeight);
+          else drawMedia(null, 0, 0);
+          if(playing && audioReady){
+            if(srcAudio.currentTime >= audioStart + audioClipLen() - 0.02 || srcAudio.ended){
+              try{ srcAudio.currentTime = audioStart; }catch(e){}
+              srcAudio.play().catch(function(){});
+            }
+            var w2 = currentWindow();
+            var p2 = w2.len > 0 ? (srcAudio.currentTime - w2.start) / w2.len : 0;
+            $("progFill").style.width = Math.min(100, Math.max(0, p2*100)) + "%";
+            $("timeNow").textContent = fmt(Math.max(0, srcAudio.currentTime - w2.start)) + " / " + fmt(w2.len);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+
+      /* ---------- transport ---------- */
+      function playAll(){
+        if(mode === "video"){
+          if(!videoReady) return;
+          if(srcVideo.currentTime < trimStart || srcVideo.currentTime >= trimEnd){ try{ srcVideo.currentTime = trimStart; }catch(e){} }
+          srcVideo.play().then(function(){ playing = true; $("btnPlay").textContent = "⏸ إيقاف مؤقت"; }).catch(function(){});
+        } else {
+          if(!audioReady) return;
+          if(srcAudio.currentTime < audioStart || srcAudio.currentTime >= audioStart + audioClipLen()){ try{ srcAudio.currentTime = audioStart; }catch(e){} }
+          srcAudio.play().then(function(){ playing = true; $("btnPlay").textContent = "⏸ إيقاف مؤقت"; }).catch(function(){});
+        }
+      }
+      function pauseAll(){
+        playing = false;
+        try{ srcVideo.pause(); }catch(e){}
+        try{ srcAudio.pause(); }catch(e){}
+        $("btnPlay").textContent = "▶ تشغيل المعاينة";
+      }
+      $("btnPlay").addEventListener("click", function(){ playing ? pauseAll() : playAll(); });
+      $("btnRestart").addEventListener("click", function(){
+        if(mode === "video"){ try{ srcVideo.currentTime = trimStart; }catch(e){} }
+        else { try{ srcAudio.currentTime = audioStart; }catch(e){} }
+        $("progFill").style.width = "0%";
+      });
+      srcVideo.addEventListener("pause", function(){ if(!exporting && playing && mode === "video" && srcVideo.currentTime < trimEnd - 0.05){ playing = false; $("btnPlay").textContent = "▶ تشغيل المعاينة"; } });
+      srcAudio.addEventListener("pause", function(){ if(!exporting && playing && mode === "image"){ playing = false; $("btnPlay").textContent = "▶ تشغيل المعاينة"; } });
+
+      function updateExportState(){
+        var ok = (mode === "video" && videoReady) || (mode === "image" && imgReady && audioReady);
+        $("btnExport").disabled = !ok || exporting;
+        $("btnPlay").disabled = !((mode === "video" && videoReady) || (mode === "image" && audioReady));
+        $("btnRestart").disabled = $("btnPlay").disabled;
+      }
+
+      /* ---------- export ---------- */
+      function pickMime(){
+        var candidates = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+        for(var i = 0; i < candidates.length; i++){
+          if(window.MediaRecorder && MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
+        }
+        return "";
+      }
+
+      $("btnExport").addEventListener("click", function(){
+        if(exporting) return;
+        var w = currentWindow();
+        if(w.len <= 0.05){ setStatus("المقطع قصير بزاف — كبّر شوية مدة التقطيع.", "err"); return; }
+        pauseAll();
+        exporting = true; updateExportState();
+        $("resultBox").classList.add("hidden");
+        setStatus("كنصدّرو الستيكر… خليه حتى يسالي (" + fmt(w.len) + ").");
+
+        var actx = new (window.AudioContext || window.webkitAudioContext)();
+        var dest = actx.createMediaStreamDestination();
+        var canvasStream = stage.captureStream(30);
+        var tracks = [];
+        canvasStream.getVideoTracks().forEach(function(t){ tracks.push(t); });
+        dest.stream.getAudioTracks().forEach(function(t){ tracks.push(t); });
+        var combined = new MediaStream(tracks);
+        var mime = pickMime();
+        var rec;
+        try{
+          rec = mime ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 }) : new MediaRecorder(combined);
+        }catch(e){
+          exporting = false; updateExportState();
+          setStatus("المتصفح ما قدرش يسجّل فيديو. جرّب Chrome أو Edge.", "err");
+          try{ actx.close(); }catch(e2){}
+          return;
+        }
+        var chunks = [];
+        rec.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+
+        var srcNode = null, mediaEl = null;
+        if(mode === "video"){
+          mediaEl = document.createElement("video");
+          mediaEl.playsInline = true; mediaEl.preload = "auto"; mediaEl.src = videoURL;
+          exportEl = mediaEl;
+        } else {
+          mediaEl = document.createElement("audio");
+          mediaEl.preload = "auto"; mediaEl.src = audioURL;
+          exportEl = null; // image mode draws the still image during export
+        }
+        srcNode = actx.createMediaElementSource(mediaEl);
+        srcNode.connect(dest);
+
+        var stopped = false;
+        function finish(){
+          if(stopped) return; stopped = true;
+          try{ mediaEl.pause(); }catch(e){}
+          if(rec.state !== "inactive") rec.stop();
+        }
+        rec.onstop = function(){
+          exporting = false; exportEl = null;
+          var type = (mime && mime.indexOf("mp4") > -1) ? "video/mp4" : "video/webm";
+          var ext = type === "video/mp4" ? "mp4" : "webm";
+          var blob = new Blob(chunks, { type: type });
+          var url = URL.createObjectURL(blob);
+          var rv = $("resultVideo"); rv.src = url;
+          var dl = $("dlLink"); dl.href = url; dl.setAttribute("download", "sound-sticker." + ext);
+          dl.textContent = "⬇ تحميل الستيكر (." + ext + ")";
+          $("resultInfo").textContent = "الحجم: " + (blob.size/1024).toFixed(0) + " KB · الأبعاد: " + stage.width + "×" + stage.height + " · المدة: " + fmt(w.len) + " · الصوت مدمج داخل الفيديو. شغّل الفيديو فوق وسمع الصوت بنفسك.";
+          $("resultBox").classList.remove("hidden");
+          setStatus("تسالى التصدير ✅ الستيكر واجد — حمّلو من الزر لتحت.", "ok");
+          try{ actx.close(); }catch(e){}
+          updateExportState();
+        };
+
+        mediaEl.addEventListener("loadedmetadata", function(){
+          try{ mediaEl.currentTime = w.start; }catch(e){}
+        });
+        mediaEl.addEventListener("seeked", function onSeek(){
+          mediaEl.removeEventListener("seeked", onSeek);
+          actx.resume().then(function(){
+            rec.start(200);
+            mediaEl.play().catch(function(){ finish(); });
+            var startedAt = Date.now();
+            var iv = setInterval(function(){
+              var elapsed = (Date.now() - startedAt) / 1000;
+              var done = false;
+              if(mode === "video") done = mediaEl.currentTime >= w.start + w.len - 0.03 || mediaEl.ended;
+              else done = elapsed >= w.len || mediaEl.ended;
+              if(done || elapsed > w.len + 1.5){
+                clearInterval(iv); finish();
+              }
+            }, 60);
+          });
+        });
+        mediaEl.addEventListener("error", function(){
+          exporting = false; exportEl = null; updateExportState();
+          setStatus("وقع مشكل فقراءة الملف أثناء التصدير.", "err");
+          try{ actx.close(); }catch(e){}
+        });
+      });
+
+      syncTrimUI(); syncAudioUI(); updateExportState();
+    })();
+    </script>
+  </body>
+</html>
