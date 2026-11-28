@@ -129,6 +129,19 @@
         background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:15.5px; min-height:48px;
       }
       .note{ font-size:12.5px; color:var(--muted); margin-top:10px; }
+      .formatbox{
+        border:1.5px solid var(--warn); border-radius:12px; padding:13px 14px; margin:0 0 16px;
+        background:var(--surface); font-size:14px;
+      }
+      .formatbox b.title{ display:block; font-size:15px; margin-bottom:4px; }
+      .formatbox p{ margin:0; color:var(--muted); }
+      .formatbox p b{ color:var(--ink); }
+      .formatbox .okline{ color:var(--accent); font-weight:700; }
+      .fmtwarn{
+        display:none; border:1px solid var(--danger); color:var(--danger); border-radius:10px;
+        padding:10px 12px; font-size:13px; margin-top:10px; font-weight:700;
+      }
+      .fmtwarn.show{ display:block; }
       .hidden{ display:none !important; }
       .rec-dot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--danger); margin-inline-end:6px; animation:blink 1s infinite; vertical-align:1px; }
       @keyframes blink{ 50%{ opacity:.2; } }
@@ -141,8 +154,14 @@
     <div class="wrap">
       <header class="top">
         <h1>صانع ستيكر بالصوت</h1>
-        <p>حوّل أي فيديو قصير فيه الصوت إلى <b>ستيكر فيديو 512×512</b> — حتى <b>3 ثواني</b> — والصوت كيبقى <b>داخل الفيديو نفسه</b>. قصّ، عدّل الأبعاد، وصدّر.</p>
+        <p>حوّل أي فيديو قصير فيه الصوت إلى <b>ستيكر فيديو 512×512</b> — حتى <b>3 ثواني</b> — والصوت كيبقى <b>داخل الفيديو نفسه</b>. قصّ، عدّل الأبعاد، وصدّر <b>MP4</b>.</p>
       </header>
+
+      <div class="formatbox" role="note" aria-label="تنبيه حول صيغة الملف">
+        <b class="title">⚠️ علاش واتساب قال ليك «الملف غير مدعوم»؟ — الصيغة كانت هي المشكل</b>
+        <p>النسخة القديمة كانت كتصدّر <b>WebM (.webm)</b>، وواتساب <b>كيرفض WebM</b> فبزاف ديال الهواتف وكيقول «غير مدعوم» — ماشي غلط منك. <span class="okline">تصلّحات دابا:</span> التصدير ولّى <b>MP4 (H.264 + AAC)</b>، وهي الصيغة اللي كيقبلها واتساب. <b>عاود صدّر الستيكر من هاد النسخة</b> وغادي يتصيفط عادي. الملفات القديمة <span dir="ltr">.webm</span> ما غاديش يخدمو فواتساب — مسحهم وصدّر من جديد.</p>
+        <p id="mp4SupportLine" style="margin-top:6px;"></p>
+      </div>
 
       <div class="tabs" role="tablist" aria-label="طريقة الإنشاء">
         <button class="tab" id="tabVideo" role="tab" aria-selected="true">
@@ -292,14 +311,15 @@
               </div>
             </div>
             <div style="padding:16px;">
-              <button class="exportbtn" id="btnExport" disabled>⬇ تصدير الستيكر (فيديو بالصوت)</button>
+              <button class="exportbtn" id="btnExport" disabled>⬇ تصدير الستيكر MP4 (فيديو بالصوت — لواتساب)</button>
               <div class="status" id="status"></div>
+              <div class="fmtwarn" id="fmtWarn"></div>
               <div class="result hidden" id="resultBox" style="margin-top:14px;">
                 <video id="resultVideo" controls playsinline loop></video>
-                <a class="dl" id="dlLink" href="#" download="sound-sticker.webm">⬇ تحميل الستيكر (.webm)</a>
+                <a class="dl" id="dlLink" href="#" download="sound-sticker.mp4">⬇ تحميل الستيكر (.mp4)</a>
                 <p class="note" id="resultInfo"></p>
               </div>
-              <p class="note">الملف المُصدَّر هو فيديو <b>WebM</b> قصير فيه الصوت مدمج — كيتصيفط فواتساب كفيديو، وكيتحوّل لستيكر بأي تطبيق ستيكرز. كلشي كيتصاوب فالمتصفح ديالك، حتى ملف ما كيتصيفط لشي سيرفر.</p>
+              <p class="note">الملف المُصدَّر هو فيديو <b>MP4 (H.264 + AAC)</b> قصير فيه الصوت مدمج — هادي هي الصيغة اللي كيقبلها <b>واتساب</b>: صيفطو كفيديو عادي، ولا حوّلو لستيكر من «Create sticker» فواتساب. ما تصدّرش <b>WebM</b> لواتساب — كيرفضو. كلشي كيتصاوب فالمتصفح ديالك، حتى ملف ما كيتصيفط لشي سيرفر.</p>
             </div>
           </div>
         </div>
@@ -632,13 +652,44 @@
       }
 
       /* ---------- export ---------- */
+      // WhatsApp accepts MP4 (H.264 + AAC) and rejects WebM on most phones
+      // ("الملف غير مدعوم"). So MP4 is tried FIRST; WebM is only a last-resort
+      // fallback for old browsers that cannot record MP4 at all.
+      var MP4_CANDIDATES = [
+        'video/mp4;codecs="avc1.640028,mp4a.40.2"',
+        'video/mp4;codecs="avc1.42E01E,mp4a.40.2"',
+        "video/mp4;codecs=avc1,mp4a",
+        "video/mp4"
+      ];
+      function mp4Supported(){
+        if(!window.MediaRecorder || !MediaRecorder.isTypeSupported) return false;
+        for(var i = 0; i < MP4_CANDIDATES.length; i++){
+          if(MediaRecorder.isTypeSupported(MP4_CANDIDATES[i])) return true;
+        }
+        return false;
+      }
       function pickMime(){
-        var candidates = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+        var candidates = MP4_CANDIDATES.concat(["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm"]);
         for(var i = 0; i < candidates.length; i++){
           if(window.MediaRecorder && MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
         }
         return "";
       }
+      function showFmtWarn(msg){
+        var w = $("fmtWarn");
+        if(msg){ w.textContent = msg; w.classList.add("show"); }
+        else { w.textContent = ""; w.classList.remove("show"); }
+      }
+      // Tell the user up front whether this browser can produce WhatsApp-ready MP4.
+      (function(){
+        var line = $("mp4SupportLine");
+        if(!line) return;
+        if(mp4Supported()){
+          line.innerHTML = "<b>المتصفح ديالك كيدعم MP4 ✅</b> — الستيكر غادي يخرج بصيغة يقبلها واتساب.";
+        } else {
+          line.innerHTML = "<b>⚠️ هاد المتصفح ما كيدعمش تصدير MP4</b> — غادي يخرج غير WebM، وواتساب يقدر يرفضو. حلّ هاد الصفحة فـ <b>Chrome</b> ولا <b>Edge</b> (أحدث نسخة) باش يخرج ليك MP4.";
+        }
+      })();
 
       $("btnExport").addEventListener("click", function(){
         if(exporting) return;
@@ -647,7 +698,8 @@
         pauseAll();
         exporting = true; updateExportState();
         $("resultBox").classList.add("hidden");
-        setStatus("كنصدّرو الستيكر… خليه حتى يسالي (" + fmt(w.len) + ").");
+        showFmtWarn("");
+        setStatus("كنصدّرو الستيكر MP4… خليه حتى يسالي (" + fmt(w.len) + ").");
 
         var actx = new (window.AudioContext || window.webkitAudioContext)();
         var dest = actx.createMediaStreamDestination();
@@ -657,6 +709,10 @@
         dest.stream.getAudioTracks().forEach(function(t){ tracks.push(t); });
         var combined = new MediaStream(tracks);
         var mime = pickMime();
+        var isMp4 = !!(mime && mime.indexOf("mp4") > -1);
+        if(!isMp4){
+          showFmtWarn("⚠️ هاد المتصفح صدّر WebM حيث ما كيدعمش MP4 — واتساب غالباً غادي يقول «غير مدعوم». عاود التصدير من Chrome ولا Edge باش يخرج MP4.");
+        }
         var rec;
         try{
           rec = mime ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 }) : new MediaRecorder(combined);
@@ -690,16 +746,23 @@
         }
         rec.onstop = function(){
           exporting = false; exportEl = null;
-          var type = (mime && mime.indexOf("mp4") > -1) ? "video/mp4" : "video/webm";
-          var ext = type === "video/mp4" ? "mp4" : "webm";
+          var type = isMp4 ? "video/mp4" : "video/webm";
+          var ext = isMp4 ? "mp4" : "webm";
           var blob = new Blob(chunks, { type: type });
           var url = URL.createObjectURL(blob);
           var rv = $("resultVideo"); rv.src = url;
           var dl = $("dlLink"); dl.href = url; dl.setAttribute("download", "sound-sticker." + ext);
           dl.textContent = "⬇ تحميل الستيكر (." + ext + ")";
-          $("resultInfo").textContent = "الحجم: " + (blob.size/1024).toFixed(0) + " KB · الأبعاد: " + stage.width + "×" + stage.height + " · المدة: " + fmt(w.len) + " · الصوت مدمج داخل الفيديو. شغّل الفيديو فوق وسمع الصوت بنفسك.";
+          if(isMp4){
+            $("resultInfo").textContent = "الصيغة: MP4 (H.264 + AAC) — مدعومة فواتساب ✅ · الحجم: " + (blob.size/1024).toFixed(0) + " KB · الأبعاد: " + stage.width + "×" + stage.height + " · المدة: " + fmt(w.len) + " · الصوت مدمج داخل الفيديو. صيفط هاد الملف .mp4 فواتساب كفيديو، ولا حوّلو لستيكر من Create sticker.";
+            showFmtWarn("");
+            setStatus("تسالى التصدير ✅ الستيكر واجد بصيغة MP4 — حمّلو وصيفطو فواتساب.", "ok");
+          } else {
+            $("resultInfo").textContent = "الصيغة: WebM — واتساب كيرفض هاد الصيغة فبزاف ديال الهواتف («غير مدعوم»). الحجم: " + (blob.size/1024).toFixed(0) + " KB · الأبعاد: " + stage.width + "×" + stage.height + " · المدة: " + fmt(w.len) + ". عاود التصدير من Chrome ولا Edge باش يخرج MP4.";
+            showFmtWarn("⚠️ خرج WebM ماشي MP4 — واتساب يقدر يرفضو. جرّب Chrome / Edge (أحدث نسخة) وعاود التصدير.");
+            setStatus("تسالى التصدير، ولكن بصيغة WebM — شوف التنبيه لتحت.", "err");
+          }
           $("resultBox").classList.remove("hidden");
-          setStatus("تسالى التصدير ✅ الستيكر واجد — حمّلو من الزر لتحت.", "ok");
           try{ actx.close(); }catch(e){}
           updateExportState();
         };
